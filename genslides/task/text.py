@@ -664,7 +664,11 @@ class TextTask(BaseTask):
             for p_name in target_param_names:
                 res, param = self.getParamStruct(p_name, True)
                 if res:
-                    additional_parameters.update( param)
+                    for k, v in param.items():
+                        if k == 'tool_calls' and k in additional_parameters and isinstance(additional_parameters[k], list) and isinstance(v, list):
+                            additional_parameters[k].extend(v)
+                        else:
+                            additional_parameters[k] = v
             if "type" in additional_parameters:
                 additional_parameters.pop("type")
             pack.update( additional_parameters )
@@ -1489,7 +1493,10 @@ class TextTask(BaseTask):
                                     break
                                 elif name == trg_tool_name:
                                     if "arguments" in tool["function"]:
-                                        result = tool["function"]["arguments"]
+                                        args = tool["function"]["arguments"]
+                                        if isinstance( args, dict):
+                                            result = {"gs_actionname":trg_tool_name}
+                                            result.update( args )
                                         break
                                     elif "arguments" not in tool["function"]:
                                         self.updateUpdationInfo(f"No args")
