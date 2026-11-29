@@ -662,8 +662,9 @@ class TextTask(BaseTask):
                 additional_parameters.update(eparam)
             target_param_names = self.getParamNames( "cs_gs_" )
             for p_name in target_param_names:
-                res, param = self.getParamStruct(p_name, True)
-                if res:
+                res, p_param = self.getParamStruct(p_name, True)
+                param = copy.deepcopy(p_param)
+                if res and isinstance(param, dict):
                     for k, v in param.items():
                         if k == 'tool_calls' and k in additional_parameters and isinstance(additional_parameters[k], list) and isinstance(v, list):
                             additional_parameters[k].extend(v)
