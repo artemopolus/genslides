@@ -1521,9 +1521,19 @@ class TextTask(BaseTask):
         if ares and aparam.get("active",True):
             name = self.findKeyParam( aparam.get("target_task","") )
             cmds_text = self.findKeyParam(aparam.get("cmds","[]"))
-            cmds_old_hash = aparam.get("hash","")
-            cmds_hash = Txt.compute_sha256_hash( cmds_text)
-            if cmds_old_hash != cmds_hash:
+            reason = aparam.get("reason","hash")
+            exe_on = False
+            if reason == "hash":
+                cmds_old_hash = aparam.get("hash","")
+                cmds_hash = Txt.compute_sha256_hash( cmds_text)
+                if cmds_old_hash != cmds_hash:
+                    exe_on = True
+            elif reason == "manual_off":
+                pass
+            elif reason == "manual_on":
+                exe_on = True
+                aparam["reason"] = "manual_off"
+            if exe_on:
                 report_exe_cmd.append("Execute commands")
                 res, cmds = Loader.loadJsonFromText(cmds_text)
                 if res and isinstance(cmds, list) and self.manager != None:

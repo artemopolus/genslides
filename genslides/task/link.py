@@ -268,6 +268,11 @@ class ListenerTask(LinkedTask):
         else:
             if lparam['onlink'] == 'std':
                 check_links = True
+            elif lparam['onlink'] == 'manual_off':
+                check_links = False
+            elif lparam['onlink'] == 'manual_on':
+                check_links = True
+                lparam['onlink'] = 'manual_off'
             elif lparam['onlink'] == 'check':
                 parent_hash, text_hash = self.calculateMsgsHash()
                 if 'msgs_hash' not in lparam:
