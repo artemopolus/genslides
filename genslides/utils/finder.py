@@ -3,6 +3,7 @@ import genslides.utils.loader as Loader
 import genslides.utils.reqhelper as Helper
 import genslides.utils.filemanager as FileMan
 import genslides.utils.parser as Parser
+import genslides.utils.savedata as SaveData
 import json
 import genslides.task_tools.records as rd
 import genslides.task_tools.array as toolarr
@@ -620,7 +621,12 @@ def findByKey2(text, manager , base):
                         gres, trg_text = manager.getGlobalValue(arr[2])
                         if gres and isinstance(trg_text, str):
                             rep_text = rep_text.replace(res, trg_text)
-
+                    elif len(arr) > 2 and arr[1] == 'time_name':
+                        trg_text = SaveData.getTimeForProjectName()
+                        rep_text = rep_text.replace(res, trg_text)
+                    elif len(arr) > 2 and arr[1] == 'time':
+                        trg_text = SaveData.getTimeForSaving()
+                        rep_text = rep_text.replace(res, trg_text)
                     elif arr[1] == 'path':
                         trg_text = manager.getPath()
                         trg_text = Loader.Loader.getUniPath(trg_text)
