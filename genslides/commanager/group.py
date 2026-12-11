@@ -2185,6 +2185,28 @@ class Actioner():
     def getExtTreeCmdsListOfCurrentTask( self ):
         task = self.getCurrentManager().getCurrentTask()
         return task.getExtTreeTaskCmds()
+
+    def collectActionsFromTasksAndExe( self, parameter_name, field_name = "tool_calls", 
+                                      order = {
+                                          "editMarkedText": 0, 
+                                          "insertTextUsingMarker": 1, 
+                                          "insertTextAfterMarker": 1, 
+                                          "splitMarkedText": 2, 
+                                          "deleteMarkedText": 4}):
+        cmds_list = []
+        task_names = []
+        for task in self.getCurrentManager().getTasks():
+            res, param = task.getParamStruct(parameter_name, True)
+            if res and field_name in param and isinstance( param[field_name], list ):
+                task_names.append( task.getName())
+                cmds_list.extend( param[field_name] )
+
+        if len(cmds_list):
+            sorted_cmds = sorted(cmds_list, key=lambda x: order.get(x.get("action"), 3))
+            results = self.getJsonCustomCmd( sorted_cmds )
+            return f"Exe cmds[{task_names}]:\n{results}"
+        return "No commands to execute"
+
  
     def getJsonCmd(self, json_cmds):
         cmds = json.loads(json_cmds) # parse the JSON array
