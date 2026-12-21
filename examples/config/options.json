@@ -404,6 +404,11 @@
       "store_max": 3
    },
    {
+      "type":"resolve_field",
+      "input_data":["","[[current:msg_content]]","[[parent:msg_content]]","[[parent_2:msg_content]]","[[parent:msg_content:json:key]]"],
+      "trg_dict":["","[[current:msg_content]]","[[parent:msg_content]]","[[parent_2:msg_content]]","[[parent:msg_content:json:key]]"]
+   },
+   {
       "type":"addinfo_commands",
       "target_task": "",
       "cmds":["","[[current:msg_content]]","[[parent:msg_content]]"],

@@ -1514,6 +1514,29 @@ class TextTask(BaseTask):
             if freeze_on_fail and not success_fun_search:
                 self.freezeTask()
 
+    def resolveField( self ):
+        ares, aparam = self.getParamStruct("resolve_field", True)
+        report_resolve_field = []
+        if ares:
+            report_resolve_field.append("Resolve field parameter:")
+            input_data = self.findKeyParam( aparam.get("input_data","[[current:msg_content]]") )
+            base_dict_str = self.findKeyParam( aparam.get("trg_dict","") )
+            jres, jobj, jreport = Loader.loadJsonFromTextStr(base_dict_str)
+            if jres:
+                if input_data in jobj:
+                    aparam["result"] = Loader.convJsonToText( jobj[input_data] )
+                    report_resolve_field.append("Result ready")
+                else:
+                    report_resolve_field.append(f"No field for {input_data}")
+            else:
+                report_resolve_field.append(f"No target dictionary available:\n{jreport}")
+
+
+        if ares:
+            aparam["report"] = "\n".join(report_resolve_field)
+            self.setParamStruct(aparam)
+
+
 
     def autoExecuteTaskByParam( self ):
         ares, aparam = self.getParamStruct("execute_commands", True)
