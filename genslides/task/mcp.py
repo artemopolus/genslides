@@ -80,12 +80,15 @@ class MCPTask(TextTask):
                 text = ""
                 path  = mcp_params.get("path_to_server","")
                 path = Ld.Loader.getUniPath(self.findKeyParam( path ))
+                self.updateUpdationInfo(f"Path: {path}")
                 await client.connect_to_server(path)
                 tool_exe_results = []
                 tools = self.findKeyParam(mcp_params.get("tool_calls_raw", ""))
                 jres, jtools, jreport = Ld.Loader.loadJsonFromTextStr(tools)
                 if jres:
                     tool_input_type = mcp_params.get("tool_input", "std")
+                    self.updateUpdationInfo(f"Input type: {tool_input_type}")
+
                     for tool in jtools:
                         tool_exe = {}
                         if tool_input_type == "std":
@@ -97,7 +100,10 @@ class MCPTask(TextTask):
                             }
                             # tool_exe["name"] = tool["function"]["name"]
                             # tool_exe["arguments"] = tool["function"]["arguments"]
-                            tool_output = await client.session.call_tool(tool["function"]["name"], tool["function"]["arguments"])
+                            tool_function_name = tool["function"]["name"]
+                            tool_function_arguments = tool["function"]["arguments"]
+                            self.updateUpdationInfo(f"Run function {tool_function_name} : {tool_function_arguments}")
+                            tool_output = await client.session.call_tool(tool_function_name, tool_function_arguments)
                         jres, jobj, jreport = Ld.Loader.loadJsonFromTextStr(tool_output.content[0].text)
                         if jres:
                             tool_exe["result"] = jobj 

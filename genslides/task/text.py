@@ -1667,6 +1667,7 @@ class TextTask(BaseTask):
             param_name = param_vals['type']
         else:
             return
+        logger.debug(" updateParam2 %s", self.getName())
         for param in self.params:
             if 'type' in param and param['type'] == param_name:
                 param.update(param_vals)
@@ -1759,6 +1760,7 @@ class TextTask(BaseTask):
         return False, ''
 
     def setParamStruct(self, param : dict):
+        logger.debug("setParamStruct %s", self.getName())
         self.updateParam2(param.copy())
         # print('Init params=',self.params)
         # if 'type' in param:
