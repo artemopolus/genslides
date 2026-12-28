@@ -63,7 +63,15 @@ class TaskManager(metaclass=Singleton):
         for p in opt_params:
             if p['type'] == param_name and param_key in p:
                 if isinstance(p[param_key], list):
-                    return p[param_key]
+                    initial_parameters = p[param_key]
+                    initial_parameters.extend(
+                        [
+                            "[[current:msg_content]]",
+                            "[[parent:msg_content]]",
+                            "[[parent_2:msg_content]]",
+                            "[[parent:msg_content:json:key]]"
+                        ])
+                    return initial_parameters
                 else:
                     return [p[param_key]]
         return []
