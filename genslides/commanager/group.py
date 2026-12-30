@@ -1058,9 +1058,11 @@ class Actioner():
                 if i < count - 1:
                     time.sleep(interval)
 
-    def updateAllnTimes2(self, n : int = 1, check_frozen : bool = False, check : bool = False, interval: float = 0.5):
+    def updateAllnTimes2(self, n : int = 1, check_frozen : bool = False, check : bool = False, sleep_on = False, interval: float = 0.5):
+        report = ["updateAllnTimes2"]
         if check_frozen and self.getFrozenTasksCount() == 0:
-            return
+            report.append("No frozen tasks")
+            return "\n".join( report)
         self.getCurrentManager().disableOutput2()
         self.getCurrentManager().resetTaskReports()
         for i in range(n):
@@ -1068,13 +1070,42 @@ class Actioner():
             self.updateAll(force_check=check)
             if self.force_update_stop:
                 logger.info("Force stop on %s time", i)
+                report.append("Force stop")
                 break
             if check_frozen and self.getFrozenTasksCount() == 0:
-                return
-            if i < n - 1:
+                report.append(f"No frozen tasks after {i} updates")
+                return "\n".join( report)
+            if sleep_on and i < n - 1:
                 time.sleep(interval)
-
+        report.append(f"Update {i} times")
         self.getCurrentManager().enableOutput2()
+        return "\n".join( report)
+
+    def updateBasedOnArray( self, marker = "", add = 0, multi = 1):
+        report = ["updateBasedOnArray"]
+        found : dict = None
+        if marker == "":
+            for task in self.getCurrentManager().getTasks():
+                res, param = task.getParamStruct( "array", True)
+                if res:
+                    found = param
+                    report.append(f"Use array param of {task.getName()}")
+        else:
+            task = self.getCurrentManager().getTaskByAnyName( marker )
+            if task != None:
+                res, param = task.getParamStruct( "array", True)
+                if res:
+                    found = param
+                else:
+                    report.append(f"No array param for {task.getName()}")
+
+        if found != None:
+            times = (found.get("len", 0) + add) * multi
+            report.append( self.updateAllnTimes2(n = times))
+        else:
+            report.append("No task with array found")
+        return "\n".join( report)
+            
 
 
     def updateAllnTimes(self, n : int, check : bool = False):
@@ -2475,6 +2506,45 @@ class Actioner():
             return self.insertingAction(prompt=text_fragment, task_params=task_params)
         return f"No task found with {marker}"
 
+    def insertBlockAfterMarkerFromJson( self, marker, text ):
+        report = ["insertBlockAfterMarkerFromJson"]
+        blocks = {}
+        if isinstance( text, dict):
+            blocks = text
+        else:
+            jres, jobj, jreport = Loader.Loader.loadJsonFromTextStr( text )
+            if jres:
+                blocks = jobj
+                man = self.getCurrentManager()
+                task = man.getTaskByAnyName(marker)
+                task_type = "Request"
+                role = "user"
+                if task:
+                    if len(task.getChilds()):
+                        task = task.getChilds()[0]
+                    man.setCurrentTask( task )
+                    report.append(f"Apply to task {task.getName()}")
+                    for key, value in blocks.items():
+                        report.append(f"add {key} key")
+                        task_params = [
+                            {
+                                "type":"tag",
+                                "key": key,
+                                "forced_content_type":"prompt",
+                                "priority":"low"
+                            }
+                            ]
+                        report.append(self.insertingAction(value, task_type, role, task_params))
+                        parent : BaseTask = self.getCurrentManager().getCurrentTask().getParent()
+                        report.append(f"Created {parent.getName()}")
+                else:
+                    report.append(f"No task found with {marker}")
+            else:
+                report.append(f"Json load error: {jreport}")
+        return "\n".join(report)
+
+               
+
 
     def insertTextAfterMarker(self, text_fragment, marker, justification = ""):
         man = self.getCurrentManager()
@@ -3868,6 +3938,7 @@ class Actioner():
         return "Failed"
  
     def setCustomParameterJson( self, marker, param_name, param_body ):
+        logger.debug("setCustomParameterJson")
         man = self.getCurrentManager()
         task_pts = [name.strip() for name in marker.split(",") if name.strip()]
         param = {"type":param_name}
@@ -3880,6 +3951,7 @@ class Actioner():
         for pt in task_pts:
             task = man.getTaskByAnyName(pt)
             if task != None:
+                logger.debug("Apply param (%s) for %s [%s]", param_name,task.getName(), pt)
                 init_res, init_param = task.getParamStruct(param_name, True)
                 if init_res:
                     init_param.update(param)

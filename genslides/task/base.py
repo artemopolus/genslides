@@ -410,6 +410,8 @@ class BaseTask():
 
     def getRichPrompt(self) -> str:
         out = self.prompt
+        if not isinstance( out, str):
+            out = str(out)
         if not out.startswith(self.init):
             out = self.init + out
         if not out.endswith(self.endi):
